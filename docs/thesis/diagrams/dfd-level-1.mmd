@@ -1,0 +1,38 @@
+flowchart TB
+    User(["User"])
+
+    P1["1.0 Manage Auth\n(register/login, issue JWT)"]
+    P2["2.0 Manage Groups\n(create group, add/remove members)"]
+    P3["3.0 Manage Expenses\n(add expense, validate splits)"]
+    P4["4.0 Compute Balances\n(pairwise net + debt simplification)"]
+    P5["5.0 Settle Up\n(initiate eSewa sandbox payment,\nverify callback, auto-confirm)"]
+
+    D1[("D1 users")]
+    D2[("D2 groups / group_members")]
+    D3[("D3 expenses / expense_splits")]
+    D4[("D4 settlements")]
+
+    Esewa(["eSewa Sandbox"])
+
+    User -- "credentials" --> P1
+    P1 -- "JWT" --> User
+    P1 <--> D1
+
+    User -- "group name, member list" --> P2
+    P2 <--> D2
+    P2 -- "membership check" --> D1
+
+    User -- "expense: amount, payer,\nsplit_type, members" --> P3
+    P3 -- "validated splits" --> D3
+    P3 -- "membership check" --> D2
+
+    User -- "request balances" --> P4
+    D3 --> P4
+    D4 --> P4
+    P4 -- "net balances per member" --> User
+
+    User -- "initiate settle-up" --> P5
+    P5 -- "checkout form (payment_url, fields)" --> User
+    User -- "completes sandbox checkout" --> Esewa
+    Esewa -- "callback: refId, status" --> P5
+    P5 <--> D4

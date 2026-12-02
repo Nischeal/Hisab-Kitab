@@ -1,0 +1,9 @@
+flowchart LR
+    User(["User (Group Member)"])
+    System["Hisab Kitab System"]
+    Esewa(["eSewa Sandbox\n(payment gateway)"])
+
+    User -- "Registers, creates groups,\nadds expenses, views balances" --> System
+    System -- "Balances, expense history,\nsettlement status" --> User
+    User -- "Completes sandbox checkout" --> Esewa
+    Esewa -- "Payment callback\n(verified, auto-confirmed)" --> System

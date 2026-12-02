@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph Client["Flutter Mobile App"]
+        UI["UI Layer (screens, widgets)"]
+        LocalCache["Local Cache (SQLite/Hive)\ngroups, expenses, queued writes"]
+        SyncEngine["Sync Engine\n(queued-write replay on reconnect)"]
+        Checkout["eSewa Sandbox Checkout\n(webview form POST)"]
+    end
+
+    subgraph Backend["Python REST API"]
+        AuthSvc["Auth Service\n(register/login, JWT issue+verify)"]
+        GroupSvc["Group/Expense Service\n(CRUD, split validation)"]
+        BalanceSvc["Balance Engine\n(pairwise net + debt simplification)"]
+        SettleSvc["Settlement Service\n(initiate payment, verify callback)"]
+    end
+
+    DB[("PostgreSQL\nusers, groups, group_members,\nexpenses, expense_splits, settlements")]
+    Esewa[("eSewa Sandbox API\n(rc-epay.esewa.com.np)")]
+
+    UI --> LocalCache
+    UI --> Checkout
+    LocalCache --> SyncEngine
+    SyncEngine -- "HTTPS + JWT" --> AuthSvc
+    SyncEngine -- "HTTPS + JWT" --> GroupSvc
+    UI -- "HTTPS + JWT" --> BalanceSvc
+    UI -- "HTTPS + JWT" --> SettleSvc
+
+    AuthSvc --> DB
+    GroupSvc --> DB
+    BalanceSvc --> DB
+    SettleSvc --> DB
+
+    SettleSvc -- "1. initiate payment" --> Esewa
+    Esewa -- "2. checkout form fields" --> SettleSvc
+    Checkout -- "3. user completes payment" --> Esewa
+    Esewa -- "4. callback: refId, status" --> SettleSvc

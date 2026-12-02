@@ -1,0 +1,79 @@
+erDiagram
+    USERS ||--o{ GROUP_MEMBERS : joins
+    GROUPS ||--o{ GROUP_MEMBERS : has
+    GROUPS ||--o{ EXPENSES : contains
+    USERS ||--o{ EXPENSES : pays
+    EXPENSES ||--o{ EXPENSE_SPLITS : splits_into
+    USERS ||--o{ EXPENSE_SPLITS : owes
+    GROUPS ||--o{ SETTLEMENTS : records
+    USERS ||--o{ SETTLEMENTS : pays_settlement
+    USERS ||--o{ SETTLEMENTS : receives_settlement
+    EXPENSES ||--o{ EXPENSE_EDITS : has_edit_history
+    USERS ||--o{ EXPENSE_EDITS : made_edit
+
+    USERS {
+        uuid id PK
+        string name
+        string email UK
+        string phone UK
+        string password_hash
+        datetime created_at
+    }
+
+    GROUPS {
+        uuid id PK
+        string name
+        uuid created_by FK
+        datetime created_at
+    }
+
+    GROUP_MEMBERS {
+        uuid id PK
+        uuid group_id FK
+        uuid user_id FK
+        datetime joined_at
+    }
+
+    EXPENSES {
+        uuid id PK
+        uuid group_id FK
+        uuid paid_by FK
+        string description
+        decimal amount
+        string split_type
+        date expense_date_bs
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    EXPENSE_EDITS {
+        uuid id PK
+        uuid expense_id FK
+        uuid edited_by FK
+        string previous_description
+        decimal previous_amount
+        string previous_split_type
+        date previous_expense_date_bs
+        datetime edited_at
+    }
+
+    EXPENSE_SPLITS {
+        uuid id PK
+        uuid expense_id FK
+        uuid user_id FK
+        decimal amount_owed
+    }
+
+    SETTLEMENTS {
+        uuid id PK
+        uuid group_id FK
+        uuid from_user FK
+        uuid to_user FK
+        decimal amount
+        string method
+        string status
+        string gateway_ref
+        datetime created_at
+        datetime confirmed_at
+    }
