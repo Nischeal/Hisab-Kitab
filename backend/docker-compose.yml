@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hisab_kitab
+      POSTGRES_PASSWORD: hisab_kitab
+      POSTGRES_DB: hisab_kitab
+    ports:
+      - "5432:5432"
+    volumes:
+      - hisab_kitab_db_data:/var/lib/postgresql/data
+
+  db_test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hisab_kitab
+      POSTGRES_PASSWORD: hisab_kitab
+      POSTGRES_DB: hisab_kitab_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
+volumes:
+  hisab_kitab_db_data:

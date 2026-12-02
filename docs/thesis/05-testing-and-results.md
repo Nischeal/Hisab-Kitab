@@ -10,7 +10,21 @@ Test cases were designed before implementation (test-first), targeting each func
 
 Results below are recorded as test cases are implemented and run; `Status` is `Pending` until actual implementation exists (see `docs/thesis/status.md`).
 
-## 5.2 Balance Engine (Unit)
+## 5.2 Auth (Integration)
+
+Added during backend scaffolding M1 — FR1 wasn't broken into explicit test cases in the original plan; these supplement it.
+
+| ID | Case | Input | Expected | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| AUTH-1 | Register success | Valid name/email/password | `201`, token returned | Pass |
+| AUTH-2 | Duplicate email rejected | Register twice with same email | `409 ALREADY_EXISTS` | Pass |
+| AUTH-3 | Login success | Correct identifier/password | `200`, token + user returned | Pass |
+| AUTH-4 | Login wrong password rejected | Correct identifier, wrong password | `401 INVALID_CREDENTIALS` | Pass |
+| AUTH-5 | Protected route without JWT rejected | No `Authorization` header | `403` | Pass |
+| AUTH-6 | Protected route with valid JWT succeeds | Valid bearer token | `200` | Pass |
+| AUTH-7 | Register without email or phone rejected | Neither field provided | `400 VALIDATION_ERROR` | Pass |
+
+## 5.3 Balance Engine (Unit)
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -24,7 +38,7 @@ Results below are recorded as test cases are implemented and run; `Status` is `P
 | BAL-8 | Pending/failed settlement does not affect balance | Same as BAL-7 but settlement status is `pending` or `failed` | Net balance is unchanged (still 500) — confirms decision 011's premise that only confirmed settlements count | Pending |
 | BAL-9 | Soft-deleted expense excluded | An expense is soft-deleted (decision 013) | Balance computation ignores it entirely, as if it never existed | Pending |
 
-## 5.3 Split Validation (Unit)
+## 5.4 Split Validation (Unit)
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -34,7 +48,7 @@ Results below are recorded as test cases are implemented and run; `Status` is `P
 | SPL-4 | Exact split sum mismatch rejected | Splits of 400 + 500 for amount 1000 | `400 VALIDATION_ERROR`, expense not created | Pending |
 | SPL-5 | Participant not a group member rejected | Split includes a user_id not in `group_members` | `400 VALIDATION_ERROR` (server-side cross-check, §3.4.2) | Pending |
 
-## 5.4 Settlement Flow (Integration)
+## 5.5 Settlement Flow (Integration)
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -46,7 +60,7 @@ Results below are recorded as test cases are implemented and run; `Status` is `P
 | SET-6 | Callback after failure is a no-op | Settlement already `status='failed'`; a late success callback arrives | State remains `failed` (first terminal state wins — once resolved, idempotency check short-circuits regardless of the new callback's content) | Pending |
 | SET-7 | Failed sandbox payment recorded | eSewa callback reports cancellation/failure | `status='failed'`, `gateway_ref` set if provided | Pending |
 
-## 5.5 Expense Edit / Soft-Delete (Integration)
+## 5.6 Expense Edit / Soft-Delete (Integration)
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -55,7 +69,7 @@ Results below are recorded as test cases are implemented and run; `Status` is `P
 | EXP-3 | Soft-delete is not physical | Same as EXP-2 | Row still exists in `expenses` table with `deleted_at` set (verified at DB level, not via API) | Pending |
 | EXP-4 | Edit by non-payer rejected | A group member who is not `paid_by` attempts PATCH | `403 Forbidden` | Pending |
 
-## 5.6 Offline Sync (Integration)
+## 5.7 Offline Sync (Integration)
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -63,13 +77,13 @@ Results below are recorded as test cases are implemented and run; `Status` is `P
 | OFF-2 | Retry with same ID is idempotent | Same request replayed (simulating a retried queued write after a flaky reconnect) | No duplicate expense created; second response returns the already-created expense | Pending |
 | OFF-3 | Read cache serves data with no connection | App opened in airplane mode after a prior successful sync | Previously loaded groups/expenses/balances are visible | Pending |
 
-## 5.7 Manual/Exploratory Test Checklist
+## 5.8 Manual/Exploratory Test Checklist
 
 - [ ] eSewa sandbox checkout completes end-to-end from the Flutter webview (real sandbox credentials, not mocked).
 - [ ] App remains usable (no crash, clear messaging) when connectivity drops mid-session.
 - [ ] Bikram Sambat dates and NPR formatting are visually correct across all screens showing an amount or date.
 - [ ] Concurrent-edit scenario (decision 006's stated limitation) is demonstrated and documented as a known limitation, not silently broken.
 
-## 5.8 Results Summary
+## 5.9 Results Summary
 
 Pending implementation. This section will be populated with pass/fail counts and any defects found/fixed, once Chapters 4's implementation exists to run these cases against.
