@@ -21,3 +21,15 @@ alembic upgrade head
 3. In Swagger, `POST /api/v1/auth/register` with `{"name": "Test User", "email": "test@example.com", "password": "secret123"}` → expect `201` with a `token` field.
 4. Copy the token, click "Authorize" in Swagger, paste as `Bearer <token>`, then call `GET /api/v1/me` → expect `200` with your name.
 5. Call `GET /api/v1/me` without authorizing → expect `403`.
+
+## M2 — Groups & membership
+
+### Automated
+`python -m pytest -v` — 13/13 pass (`tests/test_auth.py` + `tests/test_groups.py`).
+
+### Manual check
+1. With the API running and two registered users (A, B — see M1 steps), authorize as A.
+2. `POST /api/v1/groups` with `{"name": "Trip", "member_ids": ["<B's id>"]}` → expect `201`, `members` contains both A and B.
+3. `GET /api/v1/groups` as A → expect the list to include "Trip".
+4. `GET /api/v1/groups` as a third user who isn't a member → expect an empty list (not an error).
+5. `GET /api/v1/groups/{group_id}` as that third user → expect `403`.

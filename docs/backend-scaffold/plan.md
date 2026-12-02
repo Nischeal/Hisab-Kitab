@@ -73,10 +73,12 @@ A root `CLAUDE.md` will be added in M1 recording the stack and verify commands (
 - `sudo apt install python3.12-venv` and `sudo usermod -aG docker $USER` were one-time environment prerequisites the user ran themselves (no sudo access from here); noted in `CLAUDE.md` setup steps for future reference.
 
 ### M2 — Groups & membership (FR2)
-- [ ] `POST /groups`, `GET /groups`, `GET /groups/{group_id}` per `api-contracts.md`
-- [ ] Membership check helper (used by later milestones' split/settlement validation)
-- [ ] Tests: create group with members, list own groups only, get group detail, non-member denied access to group detail
-- [ ] Verify + testing.md section
+- [x] `POST /groups`, `GET /groups`, `GET /groups/{group_id}` per `api-contracts.md`
+- [x] Membership check helper (`app/services/membership.py`, used by later milestones' split/settlement validation)
+- [x] Tests: GROUP-1 through GROUP-6 (create with members, list own only, get detail, non-member denied, unknown member_id rejected, nonexistent group → 404) — added to `05-testing-and-results.md` as §5.3
+- [x] Verify + testing.md section
+
+No deviations this milestone — matched the plan as written.
 
 ### M3 — Expenses: create/list/edit/soft-delete (FR3, FR8, decisions 003, 013)
 - [ ] `POST /groups/{group_id}/expenses` (equal + exact split, server-side sum validation, group-membership cross-check), `GET /groups/{group_id}/expenses` (excludes soft-deleted), `PATCH /expenses/{expense_id}` (writes `expense_edits` snapshot first), `DELETE /expenses/{expense_id}` (soft-delete only)
