@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.deps import get_current_user
 from app.models import User
 from app.routers import auth as auth_router
+from app.routers import balances as balances_router
 from app.routers import expenses as expenses_router
 from app.routers import groups as groups_router
 
@@ -32,6 +33,7 @@ async def http_exception_handler(request, exc: HTTPException) -> JSONResponse:
 app.include_router(auth_router.router, prefix="/api/v1")
 app.include_router(groups_router.router, prefix="/api/v1")
 app.include_router(expenses_router.router, prefix="/api/v1")
+app.include_router(balances_router.router, prefix="/api/v1")
 
 
 @app.get("/api/v1/me")

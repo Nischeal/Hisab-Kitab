@@ -46,3 +46,13 @@ alembic upgrade head
 4. `PATCH /api/v1/expenses/{expense_id}` with `{"amount": "150.00"}` as A → expect `200`, splits recomputed against the new amount.
 5. `DELETE /api/v1/expenses/{expense_id}` as A → expect `204`; re-run step 3 → expense no longer listed.
 6. Repeat step 4 as B (not the payer) → expect `403`.
+
+## M4 — Balance engine
+
+### Automated
+`python -m pytest -v` — 37/37 pass (adds `test_balance_engine.py`, `test_balances_integration.py`).
+
+### Manual check
+1. With group "Trip" (A, B), create an expense: A pays 1000.00, equal split between A and B.
+2. `GET /api/v1/groups/{group_id}/balances` as A → expect `{"pairwise": [{"from_user": "<B>", "to_user": "<A>", "amount": "500.00"}]}`.
+3. Add a third member C, have B pay a 100.00 expense split equally between B and C → B's net and C's net shift; re-check `/balances` and confirm the suggested payments still net out correctly (debt-simplified, not one row per expense).

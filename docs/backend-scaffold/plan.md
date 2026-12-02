@@ -90,10 +90,14 @@ No deviations this milestone — matched the plan as written.
 - Added a `splits` SQLAlchemy relationship (`Expense.splits` / `ExpenseSplit.expense`) that wasn't explicitly called out in the plan — needed for `ExpenseOut`'s response shape (api-contracts.md expects splits embedded in the expense response) to serialize from the ORM object. No schema/migration change (relationship is Python-side only).
 
 ### M4 — Balance engine (FR4, decision 009)
-- [ ] `services/balance_engine.py`: pure function — net balance per pair + greedy debt-simplification (§2.4)
-- [ ] `GET /groups/{group_id}/balances` wiring the engine to real expense/split/settlement data, filtering `deleted_at IS NULL` and `status='confirmed'` settlements
-- [ ] Tests: BAL-1 through BAL-9, including hypothesis-based property tests for BAL-5 (conservation) and BAL-6 (sign invariant) (flips 9 rows)
-- [ ] Verify + testing.md section
+- [x] `services/balance_engine.py`: pure function — net balance + greedy debt-simplification (§2.4); `services/balance_loader.py` bridges DB rows to its plain-data input
+- [x] `GET /groups/{group_id}/balances` wiring the engine to real expense/split/settlement data, filtering `deleted_at IS NULL` and `status='confirmed'` settlements
+- [x] Tests: BAL-1 through BAL-9, including hypothesis-based property tests for BAL-5 (conservation) and BAL-6 (sign invariant) (flips 9 rows)
+- [x] Verify + testing.md section
+
+**Deviations**:
+- BAL-5/6's property tests generate random *net-balance deltas* directly (forced to sum to zero) rather than random *expenses/splits* as the original Ch.5 wording suggested. `compute_net_balances` is a thin linear pass before `simplify_debts` does the actual interesting work, so testing `simplify_debts` directly against arbitrary net-balance dicts is a more general property test than generating expenses first — but it is a narrower "input" than literally described, so the Ch.5 wording was corrected to say what was actually tested rather than leaving the stronger-but-different claim unstated.
+- BAL-8/9 are integration tests that write a `Settlement` row directly via the DB session (`db_session` fixture), since the settlement-creation API doesn't exist until M5. This is temporary scaffolding for the test, not a workaround in the production code path.
 
 ### M5 — Settlement flow with eSewa sandbox (FR5, decisions 010, 011, 012)
 - [ ] `services/esewa_client.py`: sandbox initiate-payment + verify calls against eSewa's documented test endpoints

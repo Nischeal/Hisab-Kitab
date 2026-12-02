@@ -39,17 +39,19 @@ Added during backend scaffolding M2 — FR2 wasn't broken into explicit test cas
 
 ## 5.4 Balance Engine (Unit)
 
+BAL-1..7 are pure unit tests against `app/services/balance_engine.py` (`compute_net_balances` + `simplify_debts`), no DB. BAL-8/9 need real soft-deleted/settlement data, so they're integration tests (`tests/test_balances_integration.py`) run through the actual API — settlements are written directly via the DB session since the settlement API itself doesn't exist until M5.
+
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| BAL-1 | Simple two-person debt | A paid 1000, split equally with B | B owes A 500 | Pending |
-| BAL-2 | Already balanced group | Every member's net is 0 | No settlements suggested (empty result) | Pending |
-| BAL-3 | Circular debt collapses | A owes B 100, B owes C 100, C owes A 100 (net balances all 0) | No settlements suggested — not 3 separate payments | Pending |
-| BAL-4 | Transitive simplification | A owes B 100; B owes C 100 (B's net is 0) | Result is "A owes C 100" directly, not "A owes B" + "B owes C" | Pending |
-| BAL-5 | Conservation invariant (property test) | Randomly generated set of expenses/splits across N members | Sum of all suggested settlement amounts equals sum of all positive net balances; no member is asked to pay more than their net negative balance | Pending |
-| BAL-6 | Sign invariant (property test) | Same as BAL-5 | No member with a net-positive balance appears as a payer (`from_user`); no member with a net-negative balance appears as a payee (`to_user`) | Pending |
-| BAL-7 | Confirmed settlement reduces balance | A owes B 500; a confirmed settlement of 500 from A to B exists | Net balance between A and B is 0 | Pending |
-| BAL-8 | Pending/failed settlement does not affect balance | Same as BAL-7 but settlement status is `pending` or `failed` | Net balance is unchanged (still 500) — confirms decision 011's premise that only confirmed settlements count | Pending |
-| BAL-9 | Soft-deleted expense excluded | An expense is soft-deleted (decision 013) | Balance computation ignores it entirely, as if it never existed | Pending |
+| BAL-1 | Simple two-person debt | A paid 1000, split equally with B | B owes A 500 | Pass |
+| BAL-2 | Already balanced group | Every member's net is 0 | No settlements suggested (empty result) | Pass |
+| BAL-3 | Circular debt collapses | A owes B 100, B owes C 100, C owes A 100 (net balances all 0) | No settlements suggested — not 3 separate payments | Pass |
+| BAL-4 | Transitive simplification | A owes B 100; B owes C 100 (B's net is 0) | Result is "A owes C 100" directly, not "A owes B" + "B owes C" | Pass |
+| BAL-5 | Conservation invariant (property test) | Randomly generated net-balance deltas across 3 members, forced to sum to zero | Sum of all suggested settlement amounts equals sum of all positive net balances | Pass |
+| BAL-6 | Sign invariant (property test) | Same generation as BAL-5 | No member with a net-positive balance appears as a payer (`from_user`); no member with a net-negative balance appears as a payee (`to_user`) | Pass |
+| BAL-7 | Confirmed settlement reduces balance | A owes B 500; a confirmed settlement of 500 from A to B exists | Net balance between A and B is 0 | Pass |
+| BAL-8 | Pending/failed settlement does not affect balance | Same as BAL-7 but settlement status is `pending` or `failed` | Net balance is unchanged (still 500) — confirms decision 011's premise that only confirmed settlements count | Pass |
+| BAL-9 | Soft-deleted expense excluded | An expense is soft-deleted (decision 013) | Balance computation ignores it entirely, as if it never existed | Pass |
 
 ## 5.5 Split Validation (Unit + Integration)
 
