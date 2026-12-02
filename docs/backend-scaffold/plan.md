@@ -1,6 +1,6 @@
 # Backend Scaffold — Plan
 
-Status: in progress (M1)
+Status: in progress — M1-M4 done, M5-M6 on hold (frontend work takes priority for now)
 Branch: feat/backend-scaffold
 
 ## Goal
