@@ -2,7 +2,7 @@ import uuid
 
 from sqlalchemy import CheckConstraint, ForeignKey, Numeric, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
@@ -20,3 +20,5 @@ class ExpenseSplit(Base):
     )
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     amount_owed: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+
+    expense: Mapped["Expense"] = relationship("Expense", back_populates="splits")

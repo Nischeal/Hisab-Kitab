@@ -33,3 +33,16 @@ alembic upgrade head
 3. `GET /api/v1/groups` as A → expect the list to include "Trip".
 4. `GET /api/v1/groups` as a third user who isn't a member → expect an empty list (not an error).
 5. `GET /api/v1/groups/{group_id}` as that third user → expect `403`.
+
+## M3 — Expenses: create/list/edit/soft-delete
+
+### Automated
+`python -m pytest -v` — 28/28 pass (`test_auth`, `test_groups`, `test_expenses`, `test_splits_unit`).
+
+### Manual check
+1. With group "Trip" (members A, B) from M2, authorize as A.
+2. `POST /api/v1/groups/{group_id}/expenses` with `{"description": "Dinner", "amount": "100.00", "paid_by": "<A>", "split_type": "equal", "participant_ids": ["<A>", "<B>"], "expense_date_bs": "2082-08-17"}` → expect `201`, splits sum to 100.00 with the odd cent on A (the payer).
+3. `GET /api/v1/groups/{group_id}/expenses` → expect the new expense listed.
+4. `PATCH /api/v1/expenses/{expense_id}` with `{"amount": "150.00"}` as A → expect `200`, splits recomputed against the new amount.
+5. `DELETE /api/v1/expenses/{expense_id}` as A → expect `204`; re-run step 3 → expense no longer listed.
+6. Repeat step 4 as B (not the payer) → expect `403`.

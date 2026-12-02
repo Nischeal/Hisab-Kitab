@@ -51,15 +51,17 @@ Added during backend scaffolding M2 — FR2 wasn't broken into explicit test cas
 | BAL-8 | Pending/failed settlement does not affect balance | Same as BAL-7 but settlement status is `pending` or `failed` | Net balance is unchanged (still 500) — confirms decision 011's premise that only confirmed settlements count | Pending |
 | BAL-9 | Soft-deleted expense excluded | An expense is soft-deleted (decision 013) | Balance computation ignores it entirely, as if it never existed | Pending |
 
-## 5.5 Split Validation (Unit)
+## 5.5 Split Validation (Unit + Integration)
+
+SPL-1 through SPL-4 are tested twice: as pure unit tests directly against `app/services/splits.py` (no DB — `tests/test_splits_unit.py`), and again at the API level through `POST /groups/{group_id}/expenses` (`tests/test_expenses.py`), since the original plan's "Unit" label undersold what was actually needed — the membership cross-check in SPL-5 is inherently an integration concern (it needs `group_members` data), so that one is integration-only.
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| SPL-1 | Equal split, evenly divisible | 900 split among 3 members | Each owes exactly 300 | Pending |
-| SPL-2 | Equal split, remainder assignment | 100 split among 3 members (33.33 repeating) | Each non-payer share rounds to 33.33; remainder assigned to payer per decision 003's resolution rule | Pending |
-| SPL-3 | Exact split sums correctly | Splits of 400 + 600 for amount 1000 | Accepted | Pending |
-| SPL-4 | Exact split sum mismatch rejected | Splits of 400 + 500 for amount 1000 | `400 VALIDATION_ERROR`, expense not created | Pending |
-| SPL-5 | Participant not a group member rejected | Split includes a user_id not in `group_members` | `400 VALIDATION_ERROR` (server-side cross-check, §3.4.2) | Pending |
+| SPL-1 | Equal split, evenly divisible | 900 split among 3 members | Each owes exactly 300 | Pass |
+| SPL-2 | Equal split, remainder assignment | 100 split among 3 members (33.33 repeating) | Each non-payer share rounds to 33.33; remainder assigned to payer per decision 003's resolution rule | Pass |
+| SPL-3 | Exact split sums correctly | Splits of 400 + 600 for amount 1000 | Accepted | Pass |
+| SPL-4 | Exact split sum mismatch rejected | Splits of 400 + 500 for amount 1000 | `400 VALIDATION_ERROR`, expense not created | Pass |
+| SPL-5 | Participant not a group member rejected | Split includes a user_id not in `group_members` | `400 VALIDATION_ERROR` (server-side cross-check, §3.4.2) | Pass |
 
 ## 5.6 Settlement Flow (Integration)
 
@@ -77,10 +79,10 @@ Added during backend scaffolding M2 — FR2 wasn't broken into explicit test cas
 
 | ID | Case | Input | Expected | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| EXP-1 | Edit records audit snapshot | PATCH amount from 500 to 600 | New `expense_edits` row with `previous_amount=500`; `expenses.amount=600`, `updated_at` bumped | Pending |
-| EXP-2 | Soft-delete excludes from listing | DELETE an expense, then GET group expenses | Deleted expense absent from the response | Pending |
-| EXP-3 | Soft-delete is not physical | Same as EXP-2 | Row still exists in `expenses` table with `deleted_at` set (verified at DB level, not via API) | Pending |
-| EXP-4 | Edit by non-payer rejected | A group member who is not `paid_by` attempts PATCH | `403 Forbidden` | Pending |
+| EXP-1 | Edit records audit snapshot | PATCH amount from 500 to 600 | New `expense_edits` row with `previous_amount=500`; `expenses.amount=600`, `updated_at` bumped | Pass |
+| EXP-2 | Soft-delete excludes from listing | DELETE an expense, then GET group expenses | Deleted expense absent from the response | Pass |
+| EXP-3 | Soft-delete is not physical | Same as EXP-2 | Row still exists in `expenses` table with `deleted_at` set (verified at DB level, not via API) | Pass |
+| EXP-4 | Edit by non-payer rejected | A group member who is not `paid_by` attempts PATCH | `403 Forbidden` | Pass |
 
 ## 5.8 Offline Sync (Integration)
 

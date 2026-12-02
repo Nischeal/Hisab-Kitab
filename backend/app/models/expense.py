@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
@@ -34,3 +34,7 @@ class Expense(Base):
         nullable=False,
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    splits: Mapped[list["ExpenseSplit"]] = relationship(
+        "ExpenseSplit", back_populates="expense", cascade="all, delete-orphan"
+    )

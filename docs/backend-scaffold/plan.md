@@ -81,9 +81,13 @@ A root `CLAUDE.md` will be added in M1 recording the stack and verify commands (
 No deviations this milestone — matched the plan as written.
 
 ### M3 — Expenses: create/list/edit/soft-delete (FR3, FR8, decisions 003, 013)
-- [ ] `POST /groups/{group_id}/expenses` (equal + exact split, server-side sum validation, group-membership cross-check), `GET /groups/{group_id}/expenses` (excludes soft-deleted), `PATCH /expenses/{expense_id}` (writes `expense_edits` snapshot first), `DELETE /expenses/{expense_id}` (soft-delete only)
-- [ ] Tests: SPL-1, SPL-2, SPL-3, SPL-4, SPL-5, EXP-1, EXP-2, EXP-3, EXP-4 (flips these 9 rows in `05-testing-and-results.md` from Pending to Pass)
-- [ ] Verify + testing.md section
+- [x] `POST /groups/{group_id}/expenses` (equal + exact split, server-side sum validation, group-membership cross-check), `GET /groups/{group_id}/expenses` (excludes soft-deleted), `PATCH /expenses/{expense_id}` (writes `expense_edits` snapshot first), `DELETE /expenses/{expense_id}` (soft-delete only)
+- [x] Tests: SPL-1..5, EXP-1..4 (flips these 9 rows in `05-testing-and-results.md` from Pending to Pass)
+- [x] Verify + testing.md section
+
+**Deviations** (plan-change protocol):
+- Chapter 5 labeled SPL-1..5 as "Unit" tests, but the plan only wrote API-level tests for them. Added genuine pure-function unit tests (`tests/test_splits_unit.py`, no DB) for `app/services/splits.py` directly, alongside the existing API-level tests — the §5.5 heading and note were updated to reflect both layers rather than silently relabeling the Pending rows to Pass without the unit coverage the plan actually promised.
+- Added a `splits` SQLAlchemy relationship (`Expense.splits` / `ExpenseSplit.expense`) that wasn't explicitly called out in the plan — needed for `ExpenseOut`'s response shape (api-contracts.md expects splits embedded in the expense response) to serialize from the ORM object. No schema/migration change (relationship is Python-side only).
 
 ### M4 — Balance engine (FR4, decision 009)
 - [ ] `services/balance_engine.py`: pure function — net balance per pair + greedy debt-simplification (§2.4)
